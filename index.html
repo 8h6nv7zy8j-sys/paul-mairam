@@ -46,6 +46,8 @@ img,video{display:block;max-width:100%}
 #fv2 img{display:block;width:100%;height:100%}
 #cardT{transition:opacity .6s ease!important}
 #fv1.on,#fv2.on{opacity:1}
+#fv1end{opacity:0;transition:opacity .3s ease;pointer-events:none}#fv1end.on{opacity:1}
+#tapBox.wait .tline{animation:tw 1s ease-in-out infinite}@keyframes tw{50%{opacity:.35}}
 #tagN{position:absolute;left:47.6%;top:73%;width:18%;transform:rotate(-9deg);text-align:center;font:400 clamp(15px,4.6vw,22px)/1.05 "Great Vibes",cursive;color:#4a3524;transition:opacity .4s}
 #film.play #tagN{opacity:0}
 .glow{position:absolute;inset:0;background:radial-gradient(circle at 50% 48%,rgba(255,246,222,.98) 0,rgba(255,226,170,.75) 32%,rgba(255,214,160,.25) 62%,transparent 80%);opacity:0;transition:opacity .35s ease;pointer-events:none}
@@ -355,6 +357,7 @@ section>.wrap,footer>.wrap{position:relative}
     <img id="envImg" src="a/env1.jpg" fetchpriority="high" decoding="sync" alt="Конверт в шёлке с бантом и двумя голубями">
     <div id="tagN"></div>
     <video id="fv1" src="a/open.mp4" muted playsinline preload="auto" poster="a/env1.jpg"></video>
+    <img id="fv1end" src="a/open_end.jpg" alt="" decoding="async">
     <div class="glow" id="glow"></div>
     <img id="fglow" src="a/frame_glow.webp" alt="">
     <div id="cardT"><svg viewBox="0 0 300 400" aria-label="Wedding Celebration Paul &amp; Mairam">
@@ -695,14 +698,14 @@ function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');cle
 const film=$('film'),v1=$('fv1'),v2=$('fv2');let fstate='idle',tm=[];window.__fs=()=>fstate;
 function later(f,ms){tm.push(setTimeout(f,ms))}
 function prime(v){try{const q=v.play();if(q&&q.then)q.then(()=>{v.pause();try{v.currentTime=0}catch(e){}}).catch(()=>{})}catch(e){}}
-function startFilm(){if(fstate!=='idle')return;fstate='open';{const bg=$('bgm');try{bg.currentTime=0}catch(e){}bg.volume=.5;bg.muted=false;bg.play().then(()=>$('mute').classList.add('show')).catch(()=>{});}film.classList.add('play');$('tapBox').classList.add('off');
-  v1.classList.add('on');try{v1.currentTime=0}catch(e){}v1.playbackRate=1;const p=v1.play();if(p&&p.catch)p.catch(()=>showCard());
+function startFilm(){if(fstate!=='idle')return;if(!window.__v1ok&&!window.__v1waited){window.__v1waited=1;$('tapBox').classList.add('wait');const t0=Date.now();(function chk(){if(window.__v1ok||Date.now()-t0>10000){$('tapBox').classList.remove('wait');startFilm()}else setTimeout(chk,120)})();{const bg=$('bgm');bg.volume=.5;bg.muted=false;bg.play().then(()=>$('mute').classList.add('show')).catch(()=>{})}return}fstate='open';{const bg=$('bgm');if(bg.paused){try{bg.currentTime=0}catch(e){}}bg.volume=.5;bg.muted=false;bg.play().then(()=>$('mute').classList.add('show')).catch(()=>{});}film.classList.add('play');$('tapBox').classList.add('off');
+  v1.classList.add('on');try{v1.currentTime=0}catch(e){}v1.playbackRate=1;const p=v1.play();if(p&&p.catch)p.catch(()=>{$('fv1end').classList.add('on');later(showCard,400)});
   (function w(){if(fstate!=='open')return;const t=v1.currentTime||0,d=v1.duration||4;$('glow').classList.toggle('on',t>1.6&&t<2.45);if(t>d-1.1){showCard();return}requestAnimationFrame(w)})();
   later(()=>{if(fstate==='open')showCard()},7000)}
 v1.addEventListener('ended',()=>{if(fstate==='open')showCard()});
 function placeCardNm(){const t=$('nm1svg'),c=$('cardT'),n=$('cardNm');if(!t||!n)return;const sv=c.querySelector('svg').getBoundingClientRect(),cr=c.getBoundingClientRect(),k=Math.min(sv.width/300,sv.height/400),ox=sv.left+(sv.width-300*k)/2-cr.left,oy=sv.top+(sv.height-400*k)/2-cr.top;n.style.fontSize=(46*k)+'px';n.style.left=ox+'px';n.style.width=(300*k)+'px';n.style.top=(oy+196*k-46*k*.8)+'px'}
 addEventListener('resize',()=>{try{placeCardNm()}catch(e){}});
-function showCard(){if(fstate!=='open')return;fstate='card';$('glow').classList.remove('on');v1.classList.add('on');$('cardT').classList.add('on');$('fglow').classList.add('on');placeCardNm();const cn=$('cardNm');cn.classList.remove('go');void cn.offsetWidth;cn.classList.add('go');later(playTable,3300)}
+function showCard(){if(fstate!=='open')return;fstate='card';{const d=v1.duration||4;if((v1.currentTime||0)<d-1.6)$('fv1end').classList.add('on')}$('glow').classList.remove('on');v1.classList.add('on');$('cardT').classList.add('on');$('fglow').classList.add('on');placeCardNm();const cn=$('cardNm');cn.classList.remove('go');void cn.offsetWidth;cn.classList.add('go');later(playTable,3300)}
 function cardFx(){const c=$('cfx'),r=c.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);c.width=r.width*d;c.height=r.height*d;const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);
   const W=r.width,H=r.height,Q=[],t0=performance.now();
   const pen=[[.25,.36,.62,.36,250,1000],[.38,.47,.62,.47,850,500],[.27,.6,.73,.6,1050,1000]];
@@ -732,7 +735,7 @@ $('mute').addEventListener('click',()=>{const bg=$('bgm');bg.muted=!bg.muted;$('
 $('skip').addEventListener('click',enterPage);
 $('again').addEventListener('click',()=>{tm.forEach(clearTimeout);tm=[];window.scrollTo(0,0);document.body.classList.add('lock');fstate='idle';
   film.classList.remove('gone','play','ready','zoom');['fv1','fv2'].forEach(i=>{const v=$(i);v.classList.remove('on');try{v.pause();v.currentTime=0}catch(e){}});v2.style.transform='';
-  ['cardT','fglow','placeN','plateS','glow','sweep'].forEach(i=>$(i).classList.remove('on'));$('placeN').classList.remove('write');$('placeN').style.transform='';$('seatBox').classList.add('off');$('tapBox').classList.remove('off');
+  ['cardT','fglow','placeN','plateS','glow','sweep','fv1end'].forEach(i=>$(i).classList.remove('on'));$('placeN').classList.remove('write');$('placeN').style.transform='';$('seatBox').classList.add('off');$('tapBox').classList.remove('off');
   const n=$('forN');n.classList.remove('write');void n.offsetWidth;n.classList.add('write')});
 $('forN').classList.add('write');
 (function(){const im=$('envImg'),f=()=>{$('film').classList.add('loaded');placeTap&&placeTap()};if(im.complete&&im.naturalWidth)f();else{im.addEventListener('load',f);im.addEventListener('error',f);setTimeout(f,4000)}})();
@@ -863,7 +866,8 @@ box.addEventListener('touchmove',function(e){e.preventDefault()},{passive:false}
 </script>
 <script>(function(){var g=document.getElementById('gfonts');if(g){var f=function(){g.media='all'};if(g.sheet)f();else{g.addEventListener('load',f);setTimeout(f,1500)}}var n=document.getElementById('nm');if(n)n.addEventListener('input',function(){n.dataset.auto='0'});})();</script>
 <script>(function(){function warm(id){var v=document.getElementById(id);if(!v||v.dataset.warm)return;v.dataset.warm='1';v.muted=true;try{v.load()}catch(e){}var q;try{q=v.play()}catch(e){}if(q&&q.then)q.then(function(){var f=window.__fs?window.__fs():'idle';if(f!=='idle')return;v.pause();try{v.currentTime=0}catch(e){}}).catch(function(){})}
-function go(){warm('fv1')}
+function blob(id,url,cb){fetch(url).then(function(r){if(!r.ok)throw 0;return r.blob()}).then(function(b){var v=document.getElementById(id);var f=window.__fs?window.__fs():'idle';if(v&&(id!=='fv1'||f==='idle')&&(id!=='posterV'||f!=='done')){var t=v.currentTime;v.src=URL.createObjectURL(b);try{v.load()}catch(e){}}cb&&cb()}).catch(function(){cb&&cb()})}
+function go(){blob('fv1','a/open.mp4',function(){window.__v1ok=1;warm('fv1');setTimeout(function(){blob('posterV','a/poster.mp4',function(){blob('pPhoto','a/hands_loop.mp4',function(){blob('runClip','a/run_sunset.mp4')})})},300)})}
 if(document.readyState==='complete')setTimeout(go,150);else addEventListener('load',function(){setTimeout(go,150)});})();</script>
 </body>
 </html>
