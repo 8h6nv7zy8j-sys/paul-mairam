@@ -344,7 +344,7 @@ section>.wrap,footer>.wrap{position:relative}
 </style>
 </head>
 <body class="lock">
-<audio id="bgm" src="a/music.mp3" loop preload="auto"></audio>
+<audio id="bgm" src="a/music.mp3" loop preload="metadata"></audio>
 <button id="mute" aria-label="Звук">♪</button>
 
 <div id="lang"><button data-l="ru" class="on">RU</button><button data-l="en">EN</button></div>
@@ -458,7 +458,7 @@ section>.wrap,footer>.wrap{position:relative}
         <div class="top" data-ru="ПРИГЛАШАЕМ ВАС НА НАШ<br>WEDDING CELEBRATION" data-en="YOU'RE INVITED TO OUR<br>WEDDING CELEBRATION">ПРИГЛАШАЕМ ВАС НА НАШ<br>WEDDING CELEBRATION</div>
         <div class="pgrid">
           <div class="pdate">23<i>•</i>03<i>•</i>27<small id="pTime">16:00</small></div>
-          <div class="pph"><video id="pPhoto" src="a/hands_loop.mp4" poster="a/hands.jpg" muted playsinline autoplay loop preload="auto" aria-label="Руки жениха и невесты с кольцом"></video></div>
+          <div class="pph"><video id="pPhoto" src="a/hands_loop.mp4" poster="a/hands.jpg" muted playsinline loop preload="metadata" aria-label="Руки жениха и невесты с кольцом"></video></div>
         </div>
         <div class="pnames script">Paul &amp; Mairam</div>
         <div class="prule"></div>
@@ -509,7 +509,7 @@ section>.wrap,footer>.wrap{position:relative}
   <section class="alt">
     <div class="wrap">
       <div class="stack rv">
-        <div class="ph2"><video id="runClip" src="a/run_sunset.mp4" poster="a/run.jpg" muted playsinline loop preload="auto" aria-label="Paul и Mairam"></video><span class="sweep2"></span></div>
+        <div class="ph2"><video id="runClip" src="a/run_sunset.mp4" poster="a/run.jpg" muted playsinline loop preload="metadata" aria-label="Paul и Mairam"></video><span class="sweep2"></span></div>
         <div class="tc">
           <div class="nm script">Paul <i>♡</i><br>Mairam</div>
           <div class="cap2" data-ru="Будем счастливы видеть вас на нашем Wedding Celebration" data-en="Request the pleasure of your company at their Wedding Celebration">Request the pleasure of your company at their Wedding Celebration</div>
@@ -695,7 +695,7 @@ function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');cle
 const film=$('film'),v1=$('fv1'),v2=$('fv2');let fstate='idle',tm=[];window.__fs=()=>fstate;
 function later(f,ms){tm.push(setTimeout(f,ms))}
 function prime(v){try{const q=v.play();if(q&&q.then)q.then(()=>{v.pause();try{v.currentTime=0}catch(e){}}).catch(()=>{})}catch(e){}}
-function startFilm(){if(fstate!=='idle')return;fstate='open';setTimeout(()=>{['posterV','runClip'].forEach(i=>{const v=$(i);if(v)prime(v)})},50);{const bg=$('bgm');try{bg.currentTime=0}catch(e){}bg.volume=.5;bg.muted=false;bg.play().then(()=>$('mute').classList.add('show')).catch(()=>{});}film.classList.add('play');$('tapBox').classList.add('off');
+function startFilm(){if(fstate!=='idle')return;fstate='open';{const bg=$('bgm');try{bg.currentTime=0}catch(e){}bg.volume=.5;bg.muted=false;bg.play().then(()=>$('mute').classList.add('show')).catch(()=>{});}film.classList.add('play');$('tapBox').classList.add('off');
   v1.classList.add('on');try{v1.currentTime=0}catch(e){}v1.playbackRate=1;const p=v1.play();if(p&&p.catch)p.catch(()=>showCard());
   (function w(){if(fstate!=='open')return;const t=v1.currentTime||0,d=v1.duration||4;$('glow').classList.toggle('on',t>1.6&&t<2.45);if(t>d-1.1){showCard();return}requestAnimationFrame(w)})();
   later(()=>{if(fstate==='open')showCard()},7000)}
@@ -726,7 +726,7 @@ let lastTrig=0;function filmTap(e){if(e.target.closest('#lang,#skip,#seatBox,.tl
 ['pointerdown','touchend','click'].forEach(t=>film.addEventListener(t,filmTap,{passive:false}));
 film.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&fstate==='idle'){e.preventDefault();startFilm()}});
 function toVocal(){const bg=$('bgm');if(bg.paused||bg.currentTime>46)return;let v=bg.volume;const fo=setInterval(()=>{v=Math.max(0,v-.08);bg.volume=v;if(v<=0){clearInterval(fo);try{bg.currentTime=48.5}catch(e){}let u=0;const fi=setInterval(()=>{u=Math.min(.5,u+.05);bg.volume=u;if(u>=.5)clearInterval(fi)},80)}},60);setTimeout(()=>{if(bg.currentTime<46){try{bg.currentTime=48.5}catch(e){}}},900)}
-function enterPage(){['pPhoto'].forEach(i=>{const v=$(i);if(v){v.muted=true;v.play().catch(()=>{})}});tm.forEach(clearTimeout);tm=[];fstate='done';$('poster').classList.add('go');{const pv=$('posterV');try{pv.currentTime=0}catch(e){}try{const q=pv.play();if(q&&q.catch)q.catch(()=>{})}catch(e){}};film.classList.add('gone');document.body.classList.remove('lock');window.scrollTo(0,0);petalsOn=false;try{v1.pause();v2.pause()}catch(e){}}
+function enterPage(){tm.forEach(clearTimeout);tm=[];fstate='done';$('poster').classList.add('go');{const pv=$('posterV');try{pv.currentTime=0}catch(e){}try{const q=pv.play();if(q&&q.catch)q.catch(()=>{})}catch(e){}};film.classList.add('gone');setTimeout(()=>{try{window.__vis&&window.__vis()}catch(e){}},50);document.body.classList.remove('lock');window.scrollTo(0,0);petalsOn=false;try{v1.pause();v2.pause()}catch(e){}}
 $('go').addEventListener('click',enterPage);
 $('mute').addEventListener('click',()=>{const bg=$('bgm');bg.muted=!bg.muted;$('mute').textContent=bg.muted?'×':'♪'});
 $('skip').addEventListener('click',enterPage);
@@ -845,9 +845,10 @@ document.fonts&&document.fonts.load('34px "Great Vibes"').then(()=>{if(!hdone)hs
 </script>
 <script>
 (function(){
-  var v=document.getElementById('runClip'); if(!v) return; var done=false;
-  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting&&!done){done=true;v.playbackRate=1;try{v.currentTime=0}catch(_){}v.play().catch(function(){});}});},{threshold:0,rootMargin:'0px 0px 120px 0px'});
-  io.observe(v);
+  var ids=['posterV','pPhoto','runClip'];
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){var v=e.target;if(window.__fs&&window.__fs()!=='done')return;if(e.isIntersecting){v.muted=true;var q=v.play();if(q&&q.catch)q.catch(function(){})}else{try{v.pause()}catch(_){}}})},{threshold:0.15});
+  ids.forEach(function(id){var v=document.getElementById(id);if(v)io.observe(v)});
+  window.__vis=function(){ids.forEach(function(id){var v=document.getElementById(id);if(!v)return;var r=v.getBoundingClientRect();if(r.bottom>0&&r.top<innerHeight){v.muted=true;var q=v.play();if(q&&q.catch)q.catch(function(){})}})};
 })();
 </script>
 <script>
@@ -862,7 +863,7 @@ box.addEventListener('touchmove',function(e){e.preventDefault()},{passive:false}
 </script>
 <script>(function(){var g=document.getElementById('gfonts');if(g){var f=function(){g.media='all'};if(g.sheet)f();else{g.addEventListener('load',f);setTimeout(f,1500)}}var n=document.getElementById('nm');if(n)n.addEventListener('input',function(){n.dataset.auto='0'});})();</script>
 <script>(function(){function warm(id){var v=document.getElementById(id);if(!v||v.dataset.warm)return;v.dataset.warm='1';v.muted=true;try{v.load()}catch(e){}var q;try{q=v.play()}catch(e){}if(q&&q.then)q.then(function(){var f=window.__fs?window.__fs():'idle';if(f!=='idle')return;v.pause();try{v.currentTime=0}catch(e){}}).catch(function(){})}
-function go(){warm('fv1');setTimeout(function(){warm('posterV')},600);setTimeout(function(){warm('runClip')},1500)}
+function go(){warm('fv1')}
 if(document.readyState==='complete')setTimeout(go,150);else addEventListener('load',function(){setTimeout(go,150)});})();</script>
 </body>
 </html>
