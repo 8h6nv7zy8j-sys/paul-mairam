@@ -636,6 +636,13 @@ const C={
     p23:{ru:'Paul and Michel',en:'Dear Paul and Michel',fru:'Paul and Michel',fen:'Paul & Michel',a:2,k:0},
     p24:{ru:'Andy and Fiona',en:'Dear Andy and Fiona',fru:'Andy and Fiona',fen:'Andy & Fiona',a:2,k:0},
     p25:{ru:'Paul and Sarah',en:'Dear Paul and Sarah',fru:'Paul and Sarah',fen:'Paul & Sarah',a:2,k:0},
+    p26:{ru:'Louise and Lewis',en:'Dear Louise and Lewis',fru:'Louise and Lewis',fen:'Louise & Lewis',a:2,k:0},
+    p27:{ru:'Max and Louise',en:'Dear Max and Louise',fru:'Max and Louise',fen:'Max & Louise',a:2,k:0},
+    p28:{ru:'Anthony and Orla',en:'Dear Anthony and Orla',fru:'Anthony and Orla',fen:'Anthony & Orla',a:2,k:0},
+    p29:{ru:'Rupert',en:'Dear Rupert',fru:'Rupert',fen:'Rupert',a:1,k:0},
+    p30:{ru:'Giles and Becs',en:'Dear Giles and Becs',fru:'Giles and Becs',fen:'Giles & Becs',a:2,k:0},
+    p31:{ru:'Andrew and Helen',en:'Dear Andrew and Helen',fru:'Andrew and Helen',fen:'Andrew & Helen',a:2,k:0},
+    guest:{gen:1,ru:'С любовью - для Вас',en:'With love - for you',kru:'Приглашение',ken:'An invitation',fru:'лично для Вас',fen:'just for you',sru:'Для Вас',sen:'For You',c:{ru:'ваше место за нашим столом уже ждёт',en:'your seat at our table is waiting'},st:{ru:'Ваше место за нашим столом уже ждёт вас 🤍',en:'Your seat at our table is waiting for you 🤍'},a:6,k:0},
     m01:{c:{ru:'без вас этот день не был бы полным',en:'you make our day complete'},ru:'Дорогие Папа и Мама',en:'Dear Mom and Dad',fru:'Дорогие Папа и Мама',fen:'Dear Mom and Dad',kru:'Приглашение для самых родных',ken:'An invitation for our dearest',sru:'Дорогие Папа и Мама',sen:'Dear Mom and Dad',a:2,k:0,n:{ru:'Самые дорогие для нас люди. Ваше место за этим столом - самое важное',en:'You are the dearest people in our lives. Your place at this table is the most important one of all'}},
     m02:{ru:'Mahabat and Baatyr',en:'Dear Mahabat and Baatyr',fru:'Mahabat and Baatyr',fen:'Mahabat & Baatyr',a:2,k:0},
     m03:{ru:'Gulbarchyn',en:'Dear Gulbarchyn',fru:'Gulbarchyn',fen:'Gulbarchyn',a:1,k:0},
@@ -686,8 +693,8 @@ function applyLang(){
   $('inv1').textContent=L==='ru'?'приглашают вас разделить':'invite you to share';$('inv2').textContent=L==='ru'?'с ними этот день':'this day with them';
   $('forK').textContent=(G&&G['k'+L])||(L==='ru'?'Приглашение для':'Invitation for');$('forN').textContent=G?(L==='ru'?G.fru:G.fen):(L==='ru'?'наших дорогих гостей':'our dear guests');
   const amp=t=>/[a-z]/i.test(t)?t.replace(/ и | and /,' & '):t;
-const sn=G?(G['s'+L]||G[L].replace(/^(Дорогие|Дорогой|Дорогая|Dear)\s+/,'')):(L==='ru'?'Дорогие гости':'Dear guests');$('tagN').textContent=sn;{const n=$('nm');if(n&&G&&(!n.value||n.dataset.auto==='1')){n.value=(G.a===2?amp(sn):sn).replace(/^(Дорогие|Дорогой|Дорогая|Dear)\s+/,'');n.dataset.auto='1'}}$('placeN').innerHTML='<span class="pw">'+((G&&G.a===2)?amp(sn):sn).replace(/^(Дорогие|Дорогой|Дорогая|Dear) /,'$1<br>')+'</span><small>'+((G&&G.c)?G.c[L]:(L==='ru'?'мы так ждём вас рядом с нами':'we can\'t wait to have you with us'))+'</small>';
-  const sp=(G&&G.a===2)?amp(sn):sn;$('seatT').innerHTML=(L==='ru'?'<b>'+sp+',</b>ваше место за нашим столом уже ждёт вас 🤍':'<b>'+sp+',</b>your seat at our table is waiting for you 🤍')+(G&&G.n?'<span class="gnote">'+G.n[L]+'</span>':'');
+const sn=G?(G['s'+L]||G[L].replace(/^(Дорогие|Дорогой|Дорогая|Dear)\s+/,'')):(L==='ru'?'Дорогие гости':'Dear guests');$('tagN').textContent=sn;{const n=$('nm');if(n&&G&&!G.gen&&(!n.value||n.dataset.auto==='1')){n.value=(G.a===2?amp(sn):sn).replace(/^(Дорогие|Дорогой|Дорогая|Dear)\s+/,'');n.dataset.auto='1'}}$('placeN').innerHTML='<span class="pw">'+((G&&G.a===2)?amp(sn):sn).replace(/^(Дорогие|Дорогой|Дорогая|Dear) /,'$1<br>')+'</span><small>'+((G&&G.c)?G.c[L]:(L==='ru'?'мы так ждём вас рядом с нами':'we can\'t wait to have you with us'))+'</small>';
+  const sp=(G&&G.a===2)?amp(sn):sn;$('seatT').innerHTML=(G&&G.st)?G.st[L]:(L==='ru'?'<b>'+sp+',</b>ваше место за нашим столом уже ждёт вас 🤍':'<b>'+sp+',</b>your seat at our table is waiting for you 🤍')+(G&&G.n?'<span class="gnote">'+G.n[L]+'</span>':'');
   $('rsvpBy').textContent=L==='ru'?'Ответьте нам, пожалуйста, до '+C.rsvpBy.ru+'. Нам важно знать, что вы будете рядом 🤍':'Please let us know by '+C.rsvpBy.en+'. It means the world to us to have you there 🤍';
   $('vn').textContent=T(C.venue);$('va').textContent=T(C.address);$('pTime').textContent=C.program[0][0];$('t2').textContent=(L==='ru'?'в ':'at ')+C.program[0][0];$('v2').textContent=T(C.venue);
   renderProg();renderSw(cur);renderGifts();timer();
@@ -834,7 +841,7 @@ upd();
 $('f').addEventListener('submit',e=>{e.preventDefault();const nm=$('nm').value.trim();
   if(!nm){$('er').textContent=L==='ru'?'Напишите, пожалуйста, ваше имя':'Please write your name';$('nm').focus();return}
   if(!ans){$('er').textContent=L==='ru'?'Выберите: придёте или нет':'Please choose if you can come';return}
-  const lines=['💌 Paul & Mairam - Wedding Celebration, ответ на приглашение','Имя: '+nm+(G?' (приглашение: '+G.ru+', '+gid+')':''),ans==='yes'?'✅ Придём':'❌ Не сможем'];
+  const lines=['💌 Paul & Mairam - Wedding Celebration, ответ на приглашение','Имя: '+nm+(G?(G.gen?' (общая ссылка без имени)':' (приглашение: '+G.ru+', '+gid+')'):''),ans==='yes'?'✅ Придём':'❌ Не сможем'];
   if(ans==='yes'){lines.push('Гостей: '+cnt2.a);if($('sg').value.trim())lines.push('🎶 Песня: '+$('sg').value.trim())}
   if($('wi').value.trim())lines.push('💬 '+$('wi').value.trim());
   const txt=lines.join('\n');
